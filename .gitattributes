@@ -1,0 +1,3 @@
+# the assembled editor is delivered as it was built, and its licenses are compared with it
+src/KleeneStar.Diagram/Assets/drawio/** -text linguist-vendored
+licenses/*.lic -text

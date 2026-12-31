@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="KleeneStar.Diagram.Test/KleeneStar.Diagram.Test.csproj" />
+  <Project Path="KleeneStar.Diagram/KleeneStar.Diagram.csproj" />
+</Solution>

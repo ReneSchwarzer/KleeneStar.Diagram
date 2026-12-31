@@ -1,0 +1,14 @@
+# KleeneStar.Diagram - english
+
+# plugin
+plugin.name=Diagrams
+plugin.description=Draws diagrams in the texts of KleeneStar with the editor of draw.io, without a connection to the internet.
+
+# the page of the diagram editor
+frame.api.title=Diagram editor
+frame.title=Diagram editor
+
+# keeping a diagram
+picture.api.title=Diagrams of an object
+picture.name=diagram
+picture.invalid=The file is no diagram: a PNG carrying its drawing is expected.
