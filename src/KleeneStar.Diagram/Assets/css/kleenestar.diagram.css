@@ -1,0 +1,68 @@
+/* The editor add-on ks-diagram: the picture in a text, the field of its settings and the dialog the
+   diagram is drawn in. */
+
+.ks-diagram {
+    display: flex;
+}
+
+.ks-diagram[data-align="center"] {
+    justify-content: center;
+}
+
+.ks-diagram[data-align="right"] {
+    justify-content: flex-end;
+}
+
+/* the files are drawn on white, in the dark theme too */
+.ks-diagram img {
+    max-width: 100%;
+    height: auto;
+    align-self: flex-start;
+    background: #ffffff;
+}
+
+.ks-diagram img[data-width="25"] {
+    width: 25%;
+}
+
+.ks-diagram img[data-width="50"] {
+    width: 50%;
+}
+
+.ks-diagram img[data-width="75"] {
+    width: 75%;
+}
+
+.ks-diagram img[data-width="100"] {
+    width: 100%;
+}
+
+.ks-diagram-field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.ks-diagram-preview img {
+    display: block;
+    max-width: 100%;
+    max-height: 16rem;
+    background: #ffffff;
+    border: 1px solid var(--wx-border-color);
+    border-radius: var(--wx-border-radius);
+}
+
+.ks-diagram-dialog iframe {
+    width: 100%;
+    border: 1px solid var(--wx-border-color);
+}
+
+.ks-diagram-note {
+    margin: 0 0 0.5rem;
+}
+
+.ks-diagram-warning {
+    padding-inline-start: 0.75rem;
+    border-inline-start: 0.25rem solid var(--wx-danger);
+}

@@ -1,0 +1,14 @@
+# KleeneStar.Diagram - deutsch
+
+# Plugin
+plugin.name=Diagramme
+plugin.description=Zeichnet Diagramme in den Texten von KleeneStar mit dem Editor von draw.io, ohne Verbindung zum Internet.
+
+# die Seite des Diagrammeditors
+frame.api.title=Diagrammeditor
+frame.title=Diagrammeditor
+
+# Ablage eines Diagramms
+picture.api.title=Diagramme eines Objekts
+picture.name=Diagramm
+picture.invalid=Die Datei ist kein Diagramm: Erwartet wird ein PNG, das seine Zeichnung enthält.
