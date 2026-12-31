@@ -7,7 +7,7 @@
 		<RepositoryUrl>https://github.com/ReneSchwarzer/KleeneStar.Diagram</RepositoryUrl>
 		<EnableDynamicLoading>true</EnableDynamicLoading>
 		<PackageRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..'))</PackageRoot>
-		<HostOutput>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\..\KleeneStar\src\KleeneStar\bin'))</HostOutput>
+		<HostOutput>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..\..\KleeneStar\KleeneStar\src\KleeneStar\bin'))</HostOutput>
 		<PackageHost Condition="'$(PackageHost)' == ''">$(HostOutput)\Release\$(TargetFramework)\KleeneStar.exe</PackageHost>
 		<PackageHost Condition="!Exists('$(PackageHost)')">$(HostOutput)\Debug\$(TargetFramework)\KleeneStar.exe</PackageHost>
 	</PropertyGroup>
@@ -15,15 +15,15 @@
 	<!-- optional: no host references this plugin, it is installed as a package. The host brings the core and the framework; a second copy in the package would be loaded
 	     beside them, and its types would not be the host's -->
 	<ItemGroup>
-	  <ProjectReference Include="..\..\..\KleeneStar.Core\src\KleeneStar.Core\KleeneStar.Core.csproj">
+	  <ProjectReference Include="..\..\..\KleeneStar\KleeneStar.Core\src\KleeneStar.Core\KleeneStar.Core.csproj">
 	    <Private>false</Private>
 	    <ExcludeAssets>runtime;native</ExcludeAssets>
 	  </ProjectReference>
-	  <ProjectReference Include="..\..\..\KleeneStar.Model\src\KleeneStar.Model\KleeneStar.Model.csproj">
+	  <ProjectReference Include="..\..\..\KleeneStar\KleeneStar.Model\src\KleeneStar.Model\KleeneStar.Model.csproj">
 	    <Private>false</Private>
 	    <ExcludeAssets>runtime;native</ExcludeAssets>
 	  </ProjectReference>
-	  <ProjectReference Include="..\..\..\KleeneStar.Model\src\KleeneStar.Model.Sqlite\KleeneStar.Model.Sqlite.csproj">
+	  <ProjectReference Include="..\..\..\KleeneStar\KleeneStar.Model\src\KleeneStar.Model.Sqlite\KleeneStar.Model.Sqlite.csproj">
 	    <Private>false</Private>
 	    <ExcludeAssets>runtime;native</ExcludeAssets>
 	  </ProjectReference>

@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 
-// the page and the helpers are the core's, whose repository stands beside this one
-import { load } from "../../../../KleeneStar.Core/src/KleeneStar.Core.Test/Assets/editor.addon.stub.mjs";
+// the page and the helpers are the core's, whose repository lies in the workspace folder KleeneStar beside this one
+import { load } from "../../../../KleeneStar/KleeneStar.Core/src/KleeneStar.Core.Test/Assets/editor.addon.stub.mjs";
 
 const FRAME = "https://ks.example/api/frame";
 const PICTURE = "https://ks.example/api/picture";

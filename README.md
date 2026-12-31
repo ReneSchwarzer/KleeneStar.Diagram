@@ -14,11 +14,11 @@
 
 ## Installing
 
-A Release build writes the package described by `KleeneStar.Diagram.spec`. The repository is cloned beside the other KleeneStar repositories:
+A Release build writes the package described by `KleeneStar.Diagram.spec`. The repository is cloned beside the workspace folder `KleeneStar`, which holds the repositories of the host (its `install.sh` and `install.ps1` create it); the project references name that folder:
 
 ```
 git clone -b develop https://github.com/ReneSchwarzer/KleeneStar.Diagram.git
-dotnet build KleeneStar/src/KleeneStar -c Release
+dotnet build KleeneStar/KleeneStar/src/KleeneStar -c Release
 dotnet build KleeneStar.Diagram/src/KleeneStar.Diagram -c Release
 ```
 
