@@ -17,21 +17,18 @@ webexpress.webui.EditorAddOns.register("ks-diagram", {
     category: kleenestar.core.EditorAddons.category,
     properties: [
         { name: "image", label: webexpress.webui.I18N.translate("kleenestar.diagram:addon.image"), type: "text", default: "", create: (id) => kleenestar.diagram.PictureField.create(id) },
-        { name: "alt", label: webexpress.webui.I18N.translate("kleenestar.diagram:addon.alt"), type: "text", default: "" },
-        {
-            name: "width", label: webexpress.webui.I18N.translate("kleenestar.diagram:addon.width"), type: "select", default: "",
-            options: ["", "25", "50", "75", "100"].map((value) => ({ value, label: value ? value + " %" : webexpress.webui.I18N.translate("kleenestar.diagram:addon.width.natural") }))
-        },
-        {
-            name: "align", label: webexpress.webui.I18N.translate("kleenestar.diagram:addon.align"), type: "select", default: "left",
-            options: ["left", "center", "right"].map((value) => ({ value, label: webexpress.webui.I18N.translate("kleenestar.diagram:addon.align." + value) }))
-        }
+        { name: "alt", label: webexpress.webui.I18N.translate("webexpress.webui:editor.image.alt.label"), type: "text", default: "" },
+        // placed like the framework's image carousel, with the text flowing around it if wanted
+        ...(webexpress.webui.EditorAddOns.get("carousel")?.properties ?? []).filter((prop) => prop.name === "align"),
+        // sized like a picture of the text
+        { name: "width", label: webexpress.webui.I18N.translate("webexpress.webui:editor.image.size.label"), default: "", create: (id) => kleenestar.diagram.SizeField.create(id) }
     ],
     build: (data) => {
         const addons = kleenestar.core.EditorAddons;
         const image = String(data?.image ?? "").trim();
-        const width = ["25", "50", "75", "100"].includes(String(data?.width)) ? data.width : null;
+        const width = kleenestar.diagram.SizeField.share(data?.width) || null;
 
+        // the framework lets the text flow around the block; within it the picture needs no place then
         return addons.el("div", { class: "ks-diagram wx-kleenestar-addon-diagram", "data-align": ["center", "right"].includes(data?.align) ? data.align : null },
             kleenestar.diagram.PictureField.isPath(image)
                 ? addons.el("img", { src: image, alt: String(data?.alt ?? "").trim() || webexpress.webui.I18N.translate("kleenestar.diagram:addon.label"), "data-width": width })

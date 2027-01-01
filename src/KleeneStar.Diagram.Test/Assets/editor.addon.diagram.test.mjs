@@ -9,6 +9,7 @@ import { load } from "../../../../KleeneStar/KleeneStar.Core/src/KleeneStar.Core
 const FRAME = "https://ks.example/api/frame";
 const PICTURE = "https://ks.example/api/picture";
 const PATH = "/kleenestar/attachments/preview?id=0a000000-0000-4000-8000-000000000001";
+const ALIGN = { name: "align", type: "select", default: "left", options: ["left", "center", "right", "wrap-left", "wrap-right"].map((value) => ({ value, label: value })) };
 const script = (name) => readFileSync(new URL("../../KleeneStar.Diagram/Assets/js/" + name, import.meta.url), "utf8");
 
 // the elements of the stub know the text of an element, not how to set it
@@ -54,7 +55,8 @@ function open({ language = "en", upload = "/api/1/editor/media?object=DOC-1", an
             destroy() { }
         },
         Controller: { registerClass: (name, type) => { page.controllers[name] = type; }, getInstanceByElement: (node) => node === editor ? { imageUploadUri: upload } : null },
-        EditorAddOns: { register: (name, definition) => { addon = definition; } },
+        // the carousel of the framework, whose setting for the alignment the add-on takes over
+        EditorAddOns: { register: (name, definition) => { addon = definition; }, get: (name) => name === "carousel" ? { properties: [{ name: "interval" }, ALIGN, { name: "width" }] } : null },
         Icon: { create: (name) => ({ name }), label: (button, icon, text) => { button.icon = icon; button.replaceChildren(text); } },
         I18N: {
             register: (lang, plugin, entries) => lang === language && Object.entries(entries).forEach(([key, value]) => texts.set(plugin + ":" + key, value)),
@@ -141,6 +143,40 @@ test("the text shows the picture and nothing else, from this installation only",
             assert.equal(addon.build({ image }).querySelector("img"), null, String(image));
         }
     }
+});
+
+test("the settings are those of a picture and of the carousel, with the text flowing around", () => {
+    const { addon } = open();
+
+    assert.deepEqual(Array.from(addon.properties, (x) => x.name), ["image", "alt", "align", "width"]);
+    assert.equal(addon.properties[2], ALIGN);
+    // the block floats, not the picture in it
+    assert.equal(addon.build({ image: PATH, align: "wrap-right" }).attributes["data-align"], undefined);
+});
+
+test("the size is a slider from that of the drawing to the full line", () => {
+    const { addon } = open();
+    const original = "webexpress.webui:editor.image.size.original";
+    const field = addon.properties.find((x) => x.name === "width").create("size");
+    const input = field.querySelector("input"), output = field.querySelector("output");
+
+    assert.deepEqual([input.attributes.id, input.attributes.type, output.attributes.for], ["size", "range", "size"]);
+
+    for (const [stored, slider, value, text] of [["", "15", "", original], [undefined, "15", "", original], ["25", "25", "25", "25 %"], ["100", "100", "100", "100 %"],
+        // the style sheet of the framework has no such width, and the text shows the size of the drawing
+        ["33", "15", "", original], ["10", "15", "", original], ["7000", "15", "", original]]) {
+        field.value = stored;
+        assert.deepEqual([input.value, field.value, output.textContent, input.attributes["aria-valuetext"]], [slider, value, text, text], String(stored));
+        assert.equal(addon.build({ image: PATH, width: stored }).children[0].attributes["data-width"], value || undefined, String(stored));
+    }
+
+    input.value = "20";
+    input.listeners.input();
+    assert.deepEqual([field.value, output.textContent], ["20", "20 %"]);
+
+    input.value = "15";
+    input.listeners.input();
+    assert.deepEqual([field.value, output.textContent], ["", original]);
 });
 
 test("a picture is shown in the size it was drawn in, and one that is gone is told", () => {

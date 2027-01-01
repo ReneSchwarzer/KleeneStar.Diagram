@@ -15,7 +15,7 @@ A diagram is a PNG whose text chunk `mxfile` carries the drawing. That one file 
 |Where is it kept?            |As an attachment of the object whose text shows it, uploaded by the author
 |Who sees it?                 |Whoever sees the object: attachments are read through it
 |Who may draw?                |Whoever may attach files to the object (`ObjectAttachPermission`)
-|What does the text store?    |The path of the picture, an alternative text, the width and the position
+|What does the text store?    |The path of the picture, an alternative text, the size and the alignment
 |What happens on editing?     |The file gets its next version under a new id, and the text is pointed at it
 |What does an old version show?|The diagram of its time, since every version of the file keeps its id
 
@@ -23,7 +23,9 @@ A draft therefore shows the new diagram while the published text still shows the
 
 A text copied to another object shows the diagram of the first one, as every picture does. Edited there, it becomes a diagram of that object.
 
-Files have two pixels for each of the drawing (`DiagramPicture.Scale`), which keeps them sharp; page and PDF show them in the size they were drawn in unless a width is chosen. The background is white, in the dark theme too.
+Files have two pixels for each of the drawing (`DiagramPicture.Scale`), which keeps them sharp; page and PDF show them in the size they were drawn in unless another is chosen. The background is white, in the dark theme too.
+
+A diagram is placed like the other pictures of a text. The size is a slider whose left end is the size of the drawing and the rest a share of the line, from 20 to 100 % in steps of five - the widths the framework has a style for. The alignment is the setting of the framework's image carousel: left, centered, right, or at one side with the text flowing around. In the PDF no text flows around a diagram; it keeps its side.
 
 ## Drawing
 
@@ -34,7 +36,7 @@ A diagram needs an object it can be attached to. The editor names it through the
 |Part                                      |Task
 |------------------------------------------|---------------------------------------------
 |`editor/addons/diagram.js`                |Registers `ks-diagram`; draws the picture, and a note when it is gone
-|`kleenestar.diagram.field.js`             |The field of the settings: preview and button
+|`kleenestar.diagram.field.js`             |The fields of the settings: preview and button, and the slider of the size
 |`kleenestar.diagram.dialog.js`            |The dialog; speaks draw.io's embed protocol with the frame (JSON over `postMessage`)
 |`DiagramAddonMetaFragment`                |Names the two addresses in `<meta>` elements
 |`GET …/api/1/editor/frame?lang=&dark=`    |The page of the diagram editor with its own security policy

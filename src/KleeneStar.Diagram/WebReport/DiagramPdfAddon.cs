@@ -45,10 +45,11 @@ namespace KleeneStar.Diagram.WebReport
                     // a pixel of the page is three quarters of a point; "NaN" is a number to the parser,
                     // and would leave the rest of the page without a place
                     Width = float.TryParse(Value(element, "width"), out var share) && float.IsFinite(share) ? LineWidth * Math.Clamp(share, 1, 100) / 100 : size.Width * 0.75f,
+                    // on paper no text flows around a picture, it keeps its side
                     Align = Value(element, "align") switch
                     {
                         "center" => PdfTextAlign.Center,
-                        "right" => PdfTextAlign.Right,
+                        "right" or "wrap-right" => PdfTextAlign.Right,
                         _ => PdfTextAlign.Left
                     }
                 }

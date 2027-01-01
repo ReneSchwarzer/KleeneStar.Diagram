@@ -77,6 +77,10 @@ namespace KleeneStar.Diagram.Test.WebReport
             Assert.Equal(241f, half.Width);
             Assert.Equal(PdfTextAlign.Right, half.Align);
 
+            // the text does not flow around it on paper, the side stays
+            Assert.Equal(PdfTextAlign.Left, Assert.Single(Convert($"/kleenestar/attachments/preview?id={open.Id}", "50", "wrap-left")).Align);
+            Assert.Equal(PdfTextAlign.Right, Assert.Single(Convert($"/kleenestar/attachments/preview?id={open.Id}", "50", "wrap-right")).Align);
+
             // a number to the parser, but no width
             Assert.Equal(150f, Assert.Single(Convert($"/kleenestar/attachments/preview?id={open.Id}", "NaN")).Width);
 

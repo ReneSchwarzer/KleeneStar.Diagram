@@ -145,3 +145,56 @@ kleenestar.diagram.PictureField = class {
         return uri.toString();
     }
 };
+
+/**
+ * The field of the add-on's settings that holds the size: a slider like the one of a picture, whose left
+ * end is the size the diagram was drawn in and the rest a share of the line. Its value is what the
+ * document stores, the share in percent or nothing for the size of the drawing.
+ */
+kleenestar.diagram.SizeField = class {
+    /**
+     * The left end of the slider, one step below the smallest share.
+     */
+    static ORIGINAL = "15";
+
+    /**
+     * Returns a width if it is a share of the line the style sheet of the framework knows: 20 to 100 in
+     * steps of five.
+     * @param {string} width - The width a document names.
+     * @returns {string} The share; blank for the size of the drawing.
+     */
+    static share(width) {
+        const text = String(width ?? "");
+
+        return /^([2-9][05]|100)$/.test(text) ? text : "";
+    }
+
+    /**
+     * Builds the field.
+     * @param {string} id - The id the label of the setting points at.
+     * @returns {HTMLElement} The element, read and filled through its value.
+     */
+    static create(id) {
+        const { el } = kleenestar.core.EditorAddons;
+        const input = el("input", { type: "range", id, class: "form-range", min: this.ORIGINAL, max: "100", step: "5" });
+        const output = el("output", { for: id });
+        const field = el("div", { class: "wx-editor-range ks-diagram-size" }, input, output);
+        const show = () => {
+            const text = field.value ? field.value + " %" : webexpress.webui.I18N.translate("webexpress.webui:editor.image.size.original");
+
+            output.textContent = text;
+            input.setAttribute("aria-valuetext", text);
+        };
+
+        Object.defineProperty(field, "value", {
+            get: () => this.share(input.value),
+            set: (value) => {
+                input.value = this.share(value) || this.ORIGINAL;
+                show();
+            }
+        });
+        input.addEventListener("input", show);
+
+        return field;
+    }
+};

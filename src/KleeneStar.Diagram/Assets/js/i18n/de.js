@@ -6,13 +6,6 @@ webexpress.webui.I18N.register("de", "kleenestar.diagram", {
     "addon.label": "Diagramm",
     "addon.description": "Ein in der Seite gezeichnetes Diagramm: Ablaufdiagramme, UML, Entitäten und Beziehungen sowie freie Formen.",
     "addon.image": "Diagramm",
-    "addon.alt": "Beschreibung für Menschen, die das Diagramm nicht sehen können",
-    "addon.width": "Breite",
-    "addon.width.natural": "Wie gezeichnet",
-    "addon.align": "Position",
-    "addon.align.left": "Links",
-    "addon.align.center": "Zentriert",
-    "addon.align.right": "Rechts",
     "addon.none": "Es wurde noch kein Diagramm gezeichnet.",
     "addon.gone": "Das Diagramm ist nicht verfügbar.",
 

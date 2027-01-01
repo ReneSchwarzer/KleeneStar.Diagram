@@ -6,13 +6,6 @@ webexpress.webui.I18N.register("en", "kleenestar.diagram", {
     "addon.label": "Diagram",
     "addon.description": "A diagram drawn in the page: flowcharts, UML, entity relationships and free shapes.",
     "addon.image": "Diagram",
-    "addon.alt": "Description for people who cannot see the diagram",
-    "addon.width": "Width",
-    "addon.width.natural": "As drawn",
-    "addon.align": "Position",
-    "addon.align.left": "Left",
-    "addon.align.center": "Centered",
-    "addon.align.right": "Right",
     "addon.none": "No diagram has been drawn yet.",
     "addon.gone": "The diagram is not available.",
 
