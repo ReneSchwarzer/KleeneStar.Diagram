@@ -42,8 +42,9 @@ namespace KleeneStar.Diagram.WebReport
                 {
                     Data = attachment.Content,
                     AltText = Value(element, "alt"),
-                    // a pixel of the page is three quarters of a point
-                    Width = float.TryParse(Value(element, "width"), out var share) ? LineWidth * Math.Clamp(share, 1, 100) / 100 : size.Width * 0.75f,
+                    // a pixel of the page is three quarters of a point; "NaN" is a number to the parser,
+                    // and would leave the rest of the page without a place
+                    Width = float.TryParse(Value(element, "width"), out var share) && float.IsFinite(share) ? LineWidth * Math.Clamp(share, 1, 100) / 100 : size.Width * 0.75f,
                     Align = Value(element, "align") switch
                     {
                         "center" => PdfTextAlign.Center,

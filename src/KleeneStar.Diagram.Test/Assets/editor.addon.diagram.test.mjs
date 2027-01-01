@@ -137,7 +137,7 @@ test("the text shows the picture and nothing else, from this installation only",
         assert.equal(addon.build({ image: PATH, width: "7000", align: "x" }).children[0].attributes.alt, label);
         assert.equal(addon.build({ image: PATH, width: "7000" }).children[0].attributes["data-width"], undefined);
 
-        for (const image of [undefined, "", "https://example.com/a.png", "//example.com/a.png", "/\\example.com/a.png", "javascript:alert(1)", "data:image/png;base64,AAAA"]) {
+        for (const image of [undefined, "", "https://example.com/a.png", "//example.com/a.png", "/\\example.com/a.png", "/\t/example.com/a.png", "/\n/example.com/a.png", "/\r\\example.com/a.png", "javascript:alert(1)", "data:image/png;base64,AAAA"]) {
             assert.equal(addon.build({ image }).querySelector("img"), null, String(image));
         }
     }

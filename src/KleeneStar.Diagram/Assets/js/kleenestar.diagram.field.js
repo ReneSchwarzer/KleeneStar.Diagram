@@ -18,11 +18,12 @@ kleenestar.diagram.PictureField = class {
 
     /**
      * Returns whether an address is a path of this installation, the only one a diagram is read from.
+     * A browser drops tabs and line breaks from an address, so "/<tab>/host" would be another host.
      * @param {string} address - The address.
      * @returns {boolean} True for a path.
      */
     static isPath(address) {
-        return /^\/(?![/\\])/.test(String(address ?? ""));
+        return /^\/(?![/\\])[^\t\n\r]*$/.test(String(address ?? ""));
     }
 
     /**

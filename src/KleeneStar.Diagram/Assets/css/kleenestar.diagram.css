@@ -21,19 +21,8 @@
     background: #ffffff;
 }
 
-.ks-diagram img[data-width="25"] {
-    width: 25%;
-}
-
-.ks-diagram img[data-width="50"] {
-    width: 50%;
-}
-
-.ks-diagram img[data-width="75"] {
-    width: 75%;
-}
-
-.ks-diagram img[data-width="100"] {
+/* the framework makes the block as wide as the setting says */
+.ks-diagram img[data-width] {
     width: 100%;
 }
 

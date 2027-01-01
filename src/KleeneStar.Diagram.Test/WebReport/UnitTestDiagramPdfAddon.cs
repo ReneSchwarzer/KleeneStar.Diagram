@@ -77,6 +77,9 @@ namespace KleeneStar.Diagram.Test.WebReport
             Assert.Equal(241f, half.Width);
             Assert.Equal(PdfTextAlign.Right, half.Align);
 
+            // a number to the parser, but no width
+            Assert.Equal(150f, Assert.Single(Convert($"/kleenestar/attachments/preview?id={open.Id}", "NaN")).Width);
+
             Assert.Empty(Convert($"/kleenestar/attachments/preview?id={secret.Id}"));
             Assert.Empty(Convert($"/kleenestar/attachments/preview?id={photo.Id}"));
             Assert.Empty(Convert($"/kleenestar/attachments/preview?id={Guid.NewGuid()}"));
