@@ -31,7 +31,9 @@ A diagram is placed like the other pictures of a text. The size is a slider whos
 
 The settings of the add-on show the diagram and a button that opens the diagram editor in a dialog. *Save* attaches the diagram and closes the dialog; *Cancel* asks first when something was changed.
 
-A diagram needs an object it can be attached to. The editor names it through the address its pictures are uploaded to (`ImageUploadUri`), so an editor without one - the dialog creating an object, a comment - offers the add-on but asks to save the page first.
+A diagram needs an object it can be attached to. The editor names it through the address its pictures are uploaded to (`ImageUploadUri`), so an editor without one - the dialog creating an object - offers the add-on but asks to save the page first.
+
+The editor of a comment takes no uploads. There the object is the one whose thread the comment is written to (`/api/1/comments/{key}`), not the one the page names: a preview beside a list is shown without the head of its page. Replies are plain text and hold no diagram. A comment for the service team only does not hide its diagram: as an attachment it reaches everyone who sees the object, which the settings say.
 
 |Part                                      |Task
 |------------------------------------------|---------------------------------------------
@@ -87,6 +89,6 @@ Every part of the bundle is headed by its file name, `NOTICE.txt` lists the lice
 
 ## Limits
 
-- The portal draws no add-ons of plugins, so a request does not show a diagram in its text. As an attachment it is there.
+- The portal draws no add-ons of plugins, so a request does not show a diagram in its text or in a comment. As an attachment it is there.
 - The import of Confluence turns draw.io macros into pictures, not into diagrams of this plugin.
 - Without the plugin - removed or not active - a text keeps the add-on and its settings, and the core shows the picture in its place, on the page and in the PDF (`kleenestar.editoraddons.md`, *Without its plugin*). It cannot be edited then.

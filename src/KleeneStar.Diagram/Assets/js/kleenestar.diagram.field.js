@@ -28,16 +28,29 @@ kleenestar.diagram.PictureField = class {
 
     /**
      * Returns the object an editor writes for. The editor knows it from the address its pictures are
-     * uploaded to; one that has none - the dialog creating an object, a comment - belongs to no object
-     * yet, even when the page behind it shows one.
-     * @param {string} id - The id of the field, which begins with that of the editor.
+     * uploaded to; one that has none - the dialog creating an object - belongs to no object yet, even
+     * when the page behind it shows one.
+     * @param {HTMLElement|null} editor - The element of the editor.
      * @returns {string|null} The key or id of the object.
      */
-    static objectOf(id) {
-        const editor = document.getElementById(id.replace(/-addon-properties-[^-]*$/, ""));
+    static objectOf(editor) {
         const address = editor && webexpress.webui.Controller.getInstanceByElement(editor)?.imageUploadUri;
 
         return address ? new URL(address, window.location.href).searchParams.get("object") : null;
+    }
+
+    /**
+     * Returns the object an editor comments on. The editor of a comment takes no uploads, but the
+     * control around it knows the thread it writes to, /comments/<key>. The page does not always name
+     * the object: a preview beside a list is shown without its head.
+     * @param {HTMLElement|null} editor - The element of the editor.
+     * @returns {string|null} The key of the object; null for an editor that writes no comment.
+     */
+    static commentedBy(editor) {
+        const thread = editor && webexpress.webui.Controller.getClosestInstance(editor)?.useService?.("data")?.baseUri;
+        const key = thread && new URL(thread, window.location.href).pathname.match(/\/comments\/([^/]+)\/?$/)?.[1];
+
+        return key ? decodeURIComponent(key) : null;
     }
 
     /**
@@ -56,8 +69,15 @@ kleenestar.diagram.PictureField = class {
     constructor(id) {
         const { el } = kleenestar.core.EditorAddons;
 
+        const { objectOf, commentedBy } = kleenestar.diagram.PictureField;
+        // the id begins with that of the editor
+        const editor = document.getElementById(id.replace(/-addon-properties-[^-]*$/, ""));
+        const commented = commentedBy(editor);
+
         this._value = "";
-        this._object = kleenestar.diagram.PictureField.objectOf(id);
+        this._object = objectOf(editor) ?? commented;
+        // an attachment reaches everyone who sees the object, an internal comment does not
+        this._note = commented ? "hint.comment" : "hint";
         this._hint = el("div", { id: id + "-hint", class: "form-text" });
         this._picture = el("div", { class: "ks-diagram-preview" });
         this._button = el("button", { type: "button", id, class: "btn btn-secondary", "aria-describedby": this._hint.id });
@@ -97,7 +117,7 @@ kleenestar.diagram.PictureField = class {
         // the label of the setting would take the place of what the button says
         this._button.setAttribute("aria-label", text);
         webexpress.webui.Icon.label(this._button, has ? "pen" : "plus", text);
-        this._hint.textContent = this._object ? this._t("hint") : this._t("unsaved");
+        this._hint.textContent = this._t(this._object ? this._note : "unsaved");
     }
 
     /**

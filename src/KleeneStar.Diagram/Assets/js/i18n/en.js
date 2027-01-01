@@ -13,8 +13,9 @@ webexpress.webui.I18N.register("en", "kleenestar.diagram", {
     "field.edit": "Edit diagram",
     "field.preview": "Preview of the diagram",
     "field.hint": "The diagram becomes an attachment of the page.",
+    "field.hint.comment": "The diagram becomes an attachment of the page. Everyone who sees the page sees it, even if the comment is for the service team only.",
     "field.saved": "The diagram is attached. It appears in the text once you apply the settings.",
-    "field.unsaved": "A diagram is attached to its page. Save the page first, then draw the diagram. Comments cannot hold one.",
+    "field.unsaved": "A diagram is attached to its page. Save the page first, then draw the diagram.",
 
     "dialog.add": "Draw diagram",
     "dialog.edit": "Edit diagram",

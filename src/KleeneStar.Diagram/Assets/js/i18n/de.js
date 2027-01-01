@@ -13,8 +13,9 @@ webexpress.webui.I18N.register("de", "kleenestar.diagram", {
     "field.edit": "Diagramm bearbeiten",
     "field.preview": "Vorschau des Diagramms",
     "field.hint": "Das Diagramm wird ein Anhang der Seite.",
+    "field.hint.comment": "Das Diagramm wird ein Anhang der Seite. Ihn sehen alle, die die Seite sehen, auch wenn der Kommentar nur für das Service-Team ist.",
     "field.saved": "Das Diagramm ist angehängt. Im Text erscheint es, sobald Sie die Einstellungen übernehmen.",
-    "field.unsaved": "Ein Diagramm wird an seine Seite angehängt. Speichern Sie zuerst die Seite und zeichnen Sie dann das Diagramm. Kommentare können keines aufnehmen.",
+    "field.unsaved": "Ein Diagramm wird an seine Seite angehängt. Speichern Sie zuerst die Seite und zeichnen Sie dann das Diagramm.",
 
     "dialog.add": "Diagramm zeichnen",
     "dialog.edit": "Diagramm bearbeiten",

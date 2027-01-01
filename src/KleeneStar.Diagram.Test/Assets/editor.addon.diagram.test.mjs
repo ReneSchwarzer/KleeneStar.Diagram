@@ -20,7 +20,7 @@ Object.defineProperty(node, "textContent", { ...Object.getOwnPropertyDescriptor(
 /**
  * Loads the scripts of the add-on into a page with one editor, whose dialog, frame and network the test plays.
  */
-function open({ language = "en", upload = "/api/1/editor/media?object=DOC-1", answer = { ok: true, data: { id: "2", uri: PATH + "9", width: 10, height: 5 } }, picture = true } = {}) {
+function open({ language = "en", upload = "/api/1/editor/media?object=DOC-1", answer = { ok: true, data: { id: "2", uri: PATH + "9", width: 10, height: 5 } }, picture = true, surface = null } = {}) {
     const page = load({ language });
     const { element } = page;
     const sent = [], uploads = [], listeners = [], confirms = [], timers = [];
@@ -54,7 +54,9 @@ function open({ language = "en", upload = "/api/1/editor/media?object=DOC-1", an
             show() { }
             destroy() { }
         },
-        Controller: { registerClass: (name, type) => { page.controllers[name] = type; }, getInstanceByElement: (node) => node === editor ? { imageUploadUri: upload } : null },
+        Controller: { registerClass: (name, type) => { page.controllers[name] = type; }, getInstanceByElement: (node) => node === editor && !surface ? { imageUploadUri: upload } : null,
+            // the editor of a comment is no instance of its own, the control around it is
+            getClosestInstance: (node) => node === editor ? surface ?? { imageUploadUri: upload } : null },
         // the carousel of the framework, whose setting for the alignment the add-on takes over
         EditorAddOns: { register: (name, definition) => { addon = definition; }, get: (name) => name === "carousel" ? { properties: [{ name: "interval" }, ALIGN, { name: "width" }] } : null },
         Icon: { create: (name) => ({ name }), label: (button, icon, text) => { button.icon = icon; button.replaceChildren(text); } },
@@ -207,6 +209,39 @@ test("a diagram belongs to the object of its editor, and an editor without one d
         field.value = "";
         assert.equal(field.querySelector("button").disabled, true);
         assert.equal(field.children.at(-1).textContent, page.texts.get("kleenestar.diagram:field.unsaved"));
+    }
+});
+
+test("a comment keeps its diagram with the object its thread belongs to", async () => {
+    const surface = (baseUri) => ({ useService: (name) => name === "data" ? { baseUri } : null });
+
+    for (const language of ["en", "de"]) {
+        const page = open({ language, surface: surface("/kleenestar/api/1/comments/DOC-7") });
+        const field = page.field();
+
+        field.value = "";
+        assert.equal(field.querySelector("button").disabled, false);
+        // an internal comment does not hide its attachment
+        assert.equal(field.children.at(-1).textContent, page.texts.get("kleenestar.diagram:field.hint.comment"));
+
+        field.querySelector("button").listeners.click();
+
+        const dialog = page.dialog();
+
+        await dialog.say({ event: "init" });
+        await dialog.say({ event: "load" });
+        await dialog.say({ event: "save" });
+        await dialog.say({ event: "export", data: png(40, 20) });
+        assert.equal(page.uploads[0].address, PICTURE + "?object=DOC-7");
+        assert.equal(field.value, PATH + "9");
+    }
+
+    // a control that writes something else names no object
+    for (const other of [surface("/kleenestar/api/1/issues/DOC-7"), surface(""), { useService: () => null }, {}]) {
+        const field = open({ surface: other }).field();
+
+        field.value = "";
+        assert.equal(field.querySelector("button").disabled, true);
     }
 });
 
