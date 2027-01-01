@@ -87,4 +87,4 @@ Every part of the bundle is headed by its file name, `NOTICE.txt` lists the lice
 
 - The portal draws no add-ons of plugins, so a request does not show a diagram in its text. As an attachment it is there.
 - The import of Confluence turns draw.io macros into pictures, not into diagrams of this plugin.
-- Without the plugin a text keeps the add-on and its settings but shows no picture; the file is among the attachments.
+- Without the plugin - removed or not active - a text keeps the add-on and its settings, and the core shows the picture in its place, on the page and in the PDF (`kleenestar.editoraddons.md`, *Without its plugin*). It cannot be edited then.

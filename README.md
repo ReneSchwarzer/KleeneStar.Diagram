@@ -24,7 +24,7 @@ dotnet build KleeneStar.Diagram/src/KleeneStar.Diagram -c Release
 
 Copy `KleeneStar.Diagram/pkg/Release/KleeneStar.Diagram.<version>.wxp` into the `packages` folder of the server. There is nothing to configure. The host and the package have to come from the same state of the sources. The first build provides the packager, which is part of every WebExpress host; packing runs on Windows.
 
-Removing the package in the package administration removes the add-on. The diagrams stay attachments of their pages, and the texts keep the add-on for the day the plugin is back.
+Removing the package in the package administration removes the add-on. The diagrams stay attachments of their pages, the texts go on showing them as pictures, and they keep the add-on for the day the plugin is back. The same holds while the package is deactivated.
 
 ## For Developers
 

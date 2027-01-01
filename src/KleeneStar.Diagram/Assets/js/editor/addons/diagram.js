@@ -5,6 +5,9 @@ kleenestar.diagram = kleenestar.diagram || {}
  * Registers ks-diagram as an editor add-on: a diagram drawn in the editor of draw.io. The document stores
  * the address of its picture, an attachment of the page, and how it is placed; the drawing itself is part
  * of the picture. Shown is a picture and nothing else, so a reader loads no diagram editor.
+ *
+ * The core reads the settings image, alt, width and align by these names to show the picture while this
+ * plugin is not active (editor/addons/missing.js, PicturePdfAddon).
  */
 webexpress.webui.EditorAddOns.register("ks-diagram", {
     label: webexpress.webui.I18N.translate("kleenestar.diagram:addon.label"),
