@@ -29,16 +29,17 @@ A diagram is placed like the other pictures of a text. The size is a slider whos
 
 ## Drawing
 
-The settings of the add-on show the diagram and a button that opens the diagram editor in a dialog. *Save* attaches the diagram and closes the dialog; *Cancel* asks first when something was changed.
+The pen in the frame of the add-on, or a double click on the diagram, opens the diagram editor in a dialog, and the library does so for a new diagram. *Save* attaches the diagram, puts it into the text and closes the dialog; *Cancel* asks first when something was changed. The gear holds the alternative text, the alignment and the size.
 
-A diagram needs an object it can be attached to. The editor names it through the address its pictures are uploaded to (`ImageUploadUri`), so an editor without one - the dialog creating an object - offers the add-on but asks to save the page first.
+A diagram needs an object it can be attached to. The editor names it through the address its pictures are uploaded to (`ImageUploadUri`), so an editor without one - the dialog creating an object - offers the add-on but asks to save the page first. The field of the settings says so, in the place of the diagram editor.
 
-The editor of a comment takes no uploads. There the object is the one whose thread the comment is written to (`/api/1/comments/{key}`), not the one the page names: a preview beside a list is shown without the head of its page. Replies are plain text and hold no diagram. A comment for the service team only does not hide its diagram: as an attachment it reaches everyone who sees the object, which the settings say.
+The editor of a comment takes no uploads. There the object is the one whose thread the comment is written to (`/api/1/comments/{key}`), not the one the page names: a preview beside a list is shown without the head of its page. Replies are plain text and hold no diagram. A comment for the service team only does not hide its diagram: as an attachment it reaches everyone who sees the object, which the dialog says beside its buttons.
 
 |Part                                      |Task
 |------------------------------------------|---------------------------------------------
 |`editor/addons/diagram.js`                |Registers `ks-diagram`; draws the picture, and a note when it is gone
-|`kleenestar.diagram.field.js`             |The fields of the settings: preview and button, and the slider of the size
+|`editor/plugins/diagram.js`               |The double click
+|`kleenestar.diagram.field.js`             |Opens the dialog for an editor; the fields of the settings: preview and button, and the slider of the size
 |`kleenestar.diagram.dialog.js`            |The dialog; speaks draw.io's embed protocol with the frame (JSON over `postMessage`)
 |`DiagramAddonMetaFragment`                |Names the two addresses in `<meta>` elements
 |`GET …/api/1/editor/frame?lang=&dark=`    |The page of the diagram editor with its own security policy

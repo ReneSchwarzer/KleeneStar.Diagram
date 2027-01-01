@@ -4,8 +4,8 @@ using WebExpress.WebCore.WebInclude;
 namespace KleeneStar.Diagram.WebInclude
 {
     /// <summary>
-    /// Includes the editor add-on <c>ks-diagram</c>, its dialog, its style and the client
-    /// translations it registers with.
+    /// Includes the editor add-on <c>ks-diagram</c>, its dialog, what the editor does with diagrams,
+    /// its style and the client translations it registers with.
     /// </summary>
     /// <remarks>
     /// Every page, like the add-ons of the core (<c>IncludeEditorAddonsScript</c>), whose helpers
@@ -18,6 +18,7 @@ namespace KleeneStar.Diagram.WebInclude
     [Asset("/assets/js/kleenestar.diagram.dialog.js")]
     [Asset("/assets/js/kleenestar.diagram.field.js")]
     [Asset("/assets/js/editor/addons/diagram.js")]
+    [Asset("/assets/js/editor/plugins/diagram.js")]
     public sealed class IncludeDiagramEditorAddonScript : IInclude
     {
     }

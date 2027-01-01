@@ -32,7 +32,7 @@ namespace KleeneStar.Diagram.Test.WebInclude
         /// </summary>
         private static string[] Scripts()
         {
-            return [.. new[] { "editor/addons/diagram.js", "kleenestar.diagram.dialog.js", "kleenestar.diagram.field.js" }.Select(x => Read(_assembly, x))];
+            return [.. new[] { "editor/addons/diagram.js", "editor/plugins/diagram.js", "kleenestar.diagram.dialog.js", "kleenestar.diagram.field.js" }.Select(x => Read(_assembly, x))];
         }
 
         /// <summary>
@@ -55,7 +55,7 @@ namespace KleeneStar.Diagram.Test.WebInclude
                 .Select(x => (string)x.ConstructorArguments[0].Value)
                 .ToList();
 
-            Assert.Equal(6, assets.Count);
+            Assert.Equal(7, assets.Count);
             Assert.All(assets, x => Assert.NotEmpty(Read(_assembly, x["/assets/".Length..])));
         }
 

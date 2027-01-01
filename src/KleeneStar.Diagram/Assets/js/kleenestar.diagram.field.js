@@ -3,7 +3,8 @@ kleenestar.diagram = kleenestar.diagram || {}
 
 /**
  * The field of the add-on's settings that holds the diagram: its picture and the button that opens the
- * editor. Its value is the address of the picture, which is what the document stores.
+ * editor. Its value is the address of the picture, which is what the document stores. An author who opens
+ * the editor with the pen of the add-on or a double click does not see it, only one who cannot draw yet.
  */
 kleenestar.diagram.PictureField = class {
     /**
@@ -54,6 +55,75 @@ kleenestar.diagram.PictureField = class {
     }
 
     /**
+     * Returns what a diagram of an editor is attached to, and what the author has to know about that.
+     * @param {HTMLElement|null} editor - The element of the editor.
+     * @returns {object} The key or id of the object, null for none yet, and the text ({ object, hint }).
+     */
+    static place(editor) {
+        const commented = this.commentedBy(editor);
+        const object = this.objectOf(editor) ?? commented;
+
+        // an attachment reaches everyone who sees the object, an internal comment does not
+        return { object, hint: this.t(!object ? "unsaved" : commented ? "hint.comment" : "hint") };
+    }
+
+    /**
+     * Opens the diagram editor.
+     * @param {HTMLElement|null} editor - The element of the editor the diagram is drawn for.
+     * @param {string} image - The address of the diagram to change; blank for a new one.
+     * @param {(picture: object) => void} onSave - Receives { id, name, uri, width, height }.
+     * @returns {kleenestar.diagram.DialogCtrl|null} The dialog; null where no diagram can be drawn.
+     */
+    static draw(editor, image, onSave) {
+        const { object, hint } = this.place(editor);
+        const frame = kleenestar.core.EditorAddons.endpoint(this.FRAME_META_NAME);
+        const target = kleenestar.core.EditorAddons.endpoint(this.PICTURE_META_NAME);
+
+        if (!frame || !target || !object) {
+            return null;
+        }
+
+        const current = this.isPath(image) ? image : null;
+
+        return kleenestar.diagram.DialogCtrl.open({
+            image: current,
+            hint,
+            frame: this.address(frame, {
+                lang: (document.documentElement.lang || "en").slice(0, 2),
+                dark: document.documentElement.getAttribute("data-wx-theme") === "dark" ? "1" : "0"
+            }),
+            target: this.address(target, {
+                object,
+                replaces: current && new URL(current, window.location.href).searchParams.get("id")
+            }),
+            onSave
+        });
+    }
+
+    /**
+     * Adds parameters to an address.
+     * @param {string} address - The address.
+     * @param {object} parameters - The parameters; blank ones are left out.
+     * @returns {string} The address.
+     */
+    static address(address, parameters) {
+        const uri = new URL(address, window.location.href);
+
+        Object.entries(parameters).filter(([, value]) => value).forEach(([name, value]) => uri.searchParams.set(name, value));
+
+        return uri.toString();
+    }
+
+    /**
+     * Returns a text of the field.
+     * @param {string} key - The key below field.
+     * @returns {string} The text.
+     */
+    static t(key) {
+        return webexpress.webui.I18N.translate("kleenestar.diagram:field." + key);
+    }
+
+    /**
      * Builds the field.
      * @param {string} id - The id the label of the setting points at.
      * @returns {HTMLElement} The element, read and filled through its value.
@@ -69,15 +139,9 @@ kleenestar.diagram.PictureField = class {
     constructor(id) {
         const { el } = kleenestar.core.EditorAddons;
 
-        const { objectOf, commentedBy } = kleenestar.diagram.PictureField;
-        // the id begins with that of the editor
-        const editor = document.getElementById(id.replace(/-addon-properties-[^-]*$/, ""));
-        const commented = commentedBy(editor);
-
         this._value = "";
-        this._object = objectOf(editor) ?? commented;
-        // an attachment reaches everyone who sees the object, an internal comment does not
-        this._note = commented ? "hint.comment" : "hint";
+        // the id begins with that of the editor
+        this._editor = document.getElementById(id.replace(/-addon-properties-[^-]*$/, ""));
         this._hint = el("div", { id: id + "-hint", class: "form-text" });
         this._picture = el("div", { class: "ks-diagram-preview" });
         this._button = el("button", { type: "button", id, class: "btn btn-secondary", "aria-describedby": this._hint.id });
@@ -95,74 +159,34 @@ kleenestar.diagram.PictureField = class {
     }
 
     /**
-     * Returns a text of the field.
-     * @param {string} key - The key below field.
-     * @returns {string} The text.
-     */
-    _t(key) {
-        return webexpress.webui.I18N.translate("kleenestar.diagram:field." + key);
-    }
-
-    /**
      * Shows the diagram and what can be done with it.
      */
     _draw() {
         const { el } = kleenestar.core.EditorAddons;
-        const has = kleenestar.diagram.PictureField.isPath(this._value);
-        const text = this._t(has ? "edit" : "add");
+        const { PictureField } = kleenestar.diagram;
+        const { object, hint } = PictureField.place(this._editor);
+        const has = PictureField.isPath(this._value);
+        const text = PictureField.t(has ? "edit" : "add");
 
         this._picture.hidden = !has;
-        this._picture.replaceChildren(...(has ? [el("img", { src: this._value, alt: this._t("preview") })] : []));
-        this._button.disabled = !this._object;
+        this._picture.replaceChildren(...(has ? [el("img", { src: this._value, alt: PictureField.t("preview") })] : []));
+        this._button.disabled = !object;
         // the label of the setting would take the place of what the button says
         this._button.setAttribute("aria-label", text);
         webexpress.webui.Icon.label(this._button, has ? "pen" : "plus", text);
-        this._hint.textContent = this._t(this._object ? this._note : "unsaved");
+        this._hint.textContent = hint;
     }
 
     /**
      * Opens the diagram editor.
      */
     _open() {
-        const { FRAME_META_NAME, PICTURE_META_NAME, isPath } = kleenestar.diagram.PictureField;
-        const frame = kleenestar.core.EditorAddons.endpoint(FRAME_META_NAME);
-        const target = kleenestar.core.EditorAddons.endpoint(PICTURE_META_NAME);
+        const { PictureField } = kleenestar.diagram;
 
-        if (!frame || !target || !this._object) {
-            return;
-        }
-
-        const image = isPath(this._value) ? this._value : null;
-
-        kleenestar.diagram.DialogCtrl.open({
-            image,
-            frame: this._address(frame, {
-                lang: (document.documentElement.lang || "en").slice(0, 2),
-                dark: document.documentElement.getAttribute("data-wx-theme") === "dark" ? "1" : "0"
-            }),
-            target: this._address(target, {
-                object: this._object,
-                replaces: image && new URL(image, window.location.href).searchParams.get("id")
-            }),
-            onSave: (picture) => {
-                this._element.value = picture.uri;
-                this._hint.textContent = this._t("saved");
-            }
+        PictureField.draw(this._editor, this._value, (picture) => {
+            this._element.value = picture.uri;
+            this._hint.textContent = PictureField.t("saved");
         });
-    }
-
-    /**
-     * Adds parameters to an address.
-     * @param {string} address - The address.
-     * @param {object} parameters - The parameters; blank ones are left out.
-     * @returns {string} The address.
-     */
-    _address(address, parameters) {
-        const uri = new URL(address, window.location.href);
-
-        Object.entries(parameters).filter(([, value]) => value).forEach(([name, value]) => uri.searchParams.set(name, value));
-
-        return uri.toString();
     }
 };
 

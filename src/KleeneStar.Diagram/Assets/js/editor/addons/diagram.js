@@ -8,6 +8,9 @@ kleenestar.diagram = kleenestar.diagram || {}
  *
  * The core reads the settings image, alt, width and align by these names to show the picture while this
  * plugin is not active (editor/addons/missing.js, PicturePdfAddon).
+ *
+ * The pen of its frame opens the diagram editor at once, and so do a double click (editor/plugins/diagram.js)
+ * and the library for a new diagram. Where the diagram stands and how large it is lies behind the gear.
  */
 webexpress.webui.EditorAddOns.register("ks-diagram", {
     label: webexpress.webui.I18N.translate("kleenestar.diagram:addon.label"),
@@ -16,13 +19,15 @@ webexpress.webui.EditorAddOns.register("ks-diagram", {
     type: "block",
     category: kleenestar.core.EditorAddons.category,
     properties: [
-        { name: "image", label: webexpress.webui.I18N.translate("kleenestar.diagram:addon.image"), type: "text", default: "", create: (id) => kleenestar.diagram.PictureField.create(id) },
+        { name: "image", label: webexpress.webui.I18N.translate("kleenestar.diagram:addon.image"), type: "text", default: "", content: true, create: (id) => kleenestar.diagram.PictureField.create(id) },
         { name: "alt", label: webexpress.webui.I18N.translate("webexpress.webui:editor.image.alt.label"), type: "text", default: "" },
         // placed like the framework's image carousel, with the text flowing around it if wanted
         ...(webexpress.webui.EditorAddOns.get("carousel")?.properties ?? []).filter((prop) => prop.name === "align"),
         // sized like a picture of the text
         { name: "width", label: webexpress.webui.I18N.translate("webexpress.webui:editor.image.size.label"), default: "", create: (id) => kleenestar.diagram.SizeField.create(id) }
     ],
+    // on a page that is not saved yet there is nothing to attach a diagram to, which the field tells
+    edit: ({ editor, data, save }) => kleenestar.diagram.PictureField.draw(editor._element, data.image, (picture) => save({ image: picture.uri })) ?? false,
     build: (data) => {
         const addons = kleenestar.core.EditorAddons;
         const image = String(data?.image ?? "").trim();

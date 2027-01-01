@@ -39,6 +39,7 @@ kleenestar.diagram.DialogCtrl = class extends webexpress.webui.ModalCtrl {
      * @param {string} options.frame - The address of the diagram editor.
      * @param {string} options.target - The address the diagram is sent to.
      * @param {string|null} options.image - The address of the diagram to change, null for a new one.
+     * @param {string} options.hint - What becomes of the diagram, for the author to know before saving.
      * @param {(picture: object) => void} options.onSave - Receives { id, name, uri, width, height }.
      * @returns {kleenestar.diagram.DialogCtrl} The dialog.
      */
@@ -97,7 +98,7 @@ kleenestar.diagram.DialogCtrl = class extends webexpress.webui.ModalCtrl {
             el("div", { class: "wx-modal-content" },
                 el("p", { class: "ks-diagram-note", role: "status" }, this.t("loading")),
                 el("iframe", { title: this.t("frame"), sandbox: "allow-scripts allow-downloads allow-modals", referrerpolicy: "no-referrer", "data-fill": "true" })),
-            el("div", { class: "wx-modal-footer" }, save)));
+            el("footer", {}, el("p", { class: "ks-diagram-hint form-text" }, options.hint), save)));
     }
 
     /**

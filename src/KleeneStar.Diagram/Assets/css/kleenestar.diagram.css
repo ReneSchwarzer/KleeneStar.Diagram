@@ -58,6 +58,13 @@
     border: 1px solid var(--wx-border-color);
 }
 
+/* beside the buttons, which stay at the end */
+.ks-diagram-hint {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+}
+
 .ks-diagram-note {
     margin: 0 0 0.5rem;
 }

@@ -26,7 +26,7 @@ function open({ language = "en", upload = "/api/1/editor/media?object=DOC-1", an
     const sent = [], uploads = [], listeners = [], confirms = [], timers = [];
     const editor = element("div", { id: "editor-1" });
     const body = element("body");
-    let addon = null;
+    let addon = null, plugin = null;
 
     /** The dialog of the framework, reduced to what is used of it. */
     class ModalCtrl {
@@ -59,6 +59,7 @@ function open({ language = "en", upload = "/api/1/editor/media?object=DOC-1", an
             getClosestInstance: (node) => node === editor ? surface ?? { imageUploadUri: upload } : null },
         // the carousel of the framework, whose setting for the alignment the add-on takes over
         EditorAddOns: { register: (name, definition) => { addon = definition; }, get: (name) => name === "carousel" ? { properties: [{ name: "interval" }, ALIGN, { name: "width" }] } : null },
+        EditorPlugins: { register: (name, order, members) => { plugin = members; } },
         Icon: { create: (name) => ({ name }), label: (button, icon, text) => { button.icon = icon; button.replaceChildren(text); } },
         I18N: {
             register: (lang, plugin, entries) => lang === language && Object.entries(entries).forEach(([key, value]) => texts.set(plugin + ":" + key, value)),
@@ -94,12 +95,12 @@ function open({ language = "en", upload = "/api/1/editor/media?object=DOC-1", an
         FileReader: class { readAsDataURL() { this.result = "data:image/png;base64,AAAA"; this.onload(); } }
     };
 
-    ["i18n/en.js", "i18n/de.js", "kleenestar.diagram.dialog.js", "kleenestar.diagram.field.js", "editor/addons/diagram.js"].forEach((name) => runInNewContext(script(name), context, { filename: name }));
+    ["i18n/en.js", "i18n/de.js", "kleenestar.diagram.dialog.js", "kleenestar.diagram.field.js", "editor/addons/diagram.js", "editor/plugins/diagram.js"].forEach((name) => runInNewContext(script(name), context, { filename: name }));
 
     const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
 
     return {
-        addon, body, confirms, timers, texts, uploads, sent, settle,
+        addon, plugin, element, editor, body, confirms, timers, texts, uploads, sent, settle,
         controller: page.controllers["wx-kleenestar-addon-diagram"],
         field: (id = "editor-1-addon-properties-image") => addon.properties[0].create(id),
 
@@ -210,6 +211,59 @@ test("a diagram belongs to the object of its editor, and an editor without one d
         assert.equal(field.querySelector("button").disabled, true);
         assert.equal(field.children.at(-1).textContent, page.texts.get("kleenestar.diagram:field.unsaved"));
     }
+});
+
+test("the pen opens the diagram editor at once and saves into the text, the gear has the rest", async () => {
+    const page = open();
+    const { addon, texts } = page;
+    const saved = [];
+    const edit = (image, other = page) => other.addon.edit({ editor: { _element: other.editor }, data: { image }, save: (data) => saved.push({ ...data }) });
+
+    assert.deepEqual(Array.from(addon.properties).filter((x) => x.content).map((x) => x.name), ["image"]);
+
+    // its dialog is returned, so the caret comes back once it is closed
+    assert.equal(edit(PATH)._element, page.dialog().node);
+
+    const dialog = page.dialog();
+
+    assert.equal(dialog.node.querySelector(".ks-diagram-hint").textContent, texts.get("kleenestar.diagram:field.hint"));
+    await dialog.say({ event: "init" });
+    await dialog.say({ event: "load" });
+    await dialog.say({ event: "save" });
+    await dialog.say({ event: "export", data: png(40, 20) });
+    assert.equal(page.uploads[0].address, PICTURE + "?object=DOC-1&replaces=" + PATH.split("=")[1]);
+    assert.deepEqual(saved, [{ image: PATH + "9" }]);
+    assert.equal(dialog.node.open, false);
+
+    // who writes an internal comment knows who will see the diagram
+    const comment = open({ surface: { useService: () => ({ baseUri: "/kleenestar/api/1/comments/DOC-7" }) } });
+
+    edit("", comment);
+    assert.equal(comment.dialog().node.querySelector(".ks-diagram-hint").textContent, comment.texts.get("kleenestar.diagram:field.hint.comment"));
+
+    // without an object the field takes its place and says why
+    assert.equal(edit("", open({ upload: "" })), false);
+});
+
+test("a double click opens a diagram as the pen does, but not on the buttons of its frame", () => {
+    const { plugin, element } = open();
+    const image = element("img", {}), icon = element("i", {}), word = element("span", {});
+    const frame = element("div", { "data-addon-id": "ks-diagram" }, element("button", {}, icon), image);
+    const other = element("div", { "data-addon-id": "ks-math" }, word);
+    const opened = [], listeners = {}, stopped = [];
+    const surface = { contains: (x) => x === frame || x === other };
+    const editor = { getEditorElement: () => surface, listen: (node, name, listener) => { assert.equal(node, surface); listeners[name] = listener; }, _addonPlugin: { _openContentForNode: (...args) => opened.push(args) } };
+    const twice = (target) => listeners.dblclick({ target, preventDefault: () => stopped.push(target) });
+
+    plugin.init(editor);
+    [image, icon, word].forEach(twice);
+    assert.deepEqual(opened, [[editor, frame]]);
+    assert.deepEqual(stopped, [image]);
+
+    // a text that cannot be changed now
+    editor.disabled = true;
+    twice(image);
+    assert.equal(opened.length, 1);
 });
 
 test("a comment keeps its diagram with the object its thread belongs to", async () => {
