@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <package>
 	<id>KleeneStar.Diagram</id>
-	<version>0.0.6-alpha</version>
+	<version>0.0.7-beta</version>
 	<title>Diagrams</title>
 	<authors>KleeneStar</authors>
 	<license>MIT AND Apache-2.0 AND BSD-3-Clause AND Zlib</license>
